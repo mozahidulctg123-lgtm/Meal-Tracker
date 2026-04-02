@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍽️ মিল ট্র্যাকার — Retina Barishal</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #1B5E20; --green-light: #2E7D32; --green-soft: #E8F5E9;
+  --gold: #F9A825; --gold-light: #FFF8E1;
+  --red: #C62828; --red-soft: #FFEBEE;
+  --blue: #1565C0; --blue-soft: #E3F2FD;
+  --white: #fff; --gray: #F5F5F5; --text: #1A1A1A;
+  --muted: #757575; --border: #E0E0E0;
+  --shadow: 0 4px 24px rgba(27,94,32,0.10);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Hind Siliguri', sans-serif;
+  background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 50%, #FFF8E1 100%);
+  min-height: 100vh; padding: 20px 12px 60px; color: var(--text);
+}
+.page-title { text-align: center; margin-bottom: 24px; }
+.page-title h1 { font-size: 1.8rem; font-weight: 700; color: var(--green); }
+.page-title p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+/* Connection status */
+.conn-bar {
+  max-width: 500px; margin: 0 auto 14px;
+  padding: 7px 14px; border-radius: 10px; font-size: 0.8rem;
+  font-weight: 600; text-align: center; transition: all 0.3s;
+}
+.conn-bar.online  { background: var(--green-soft); color: var(--green); border: 1.5px solid #A5D6A7; }
+.conn-bar.offline { background: var(--red-soft); color: var(--red); border: 1.5px solid #EF9A9A; }
+.conn-bar.loading { background: var(--blue-soft); color: var(--blue); border: 1.5px solid #90CAF9; }
+
+/* Tab Bar */
+.tab-bar {
+  display: flex; background: var(--white); border-radius: 16px;
+  padding: 5px; gap: 4px; max-width: 500px;
+  margin: 0 auto 24px; box-shadow: var(--shadow); flex-wrap: wrap;
+}
+.tab {
+  flex: 1; min-width: 60px; padding: 9px 6px; text-align: center;
+  border-radius: 11px; cursor: pointer; font-size: 0.78rem; font-weight: 600;
+  color: var(--muted); border: none; background: transparent;
+  font-family: 'Hind Siliguri', sans-serif; transition: all 0.2s;
+}
+.tab.active { background: var(--green); color: white; box-shadow: 0 2px 8px rgba(27,94,32,0.3); }
+
+.page { max-width: 500px; margin: 0 auto; display: none; }
+.page.active { display: block; }
+
+/* Card */
+.card {
+  background: var(--white); border-radius: 18px;
+  padding: 22px 20px; box-shadow: var(--shadow); margin-bottom: 16px;
+}
+.card-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 20px; padding-bottom: 14px;
+  border-bottom: 2px solid var(--green-soft);
+}
+.card-icon {
+  width: 38px; height: 38px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; background: var(--green-soft);
+}
+.card-header h2 { font-size: 1rem; font-weight: 700; color: var(--green); }
+.card-header small { font-size: 0.75rem; color: var(--muted); display: block; margin-top: 2px; }
+
+/* Fields */
+.field { margin-bottom: 15px; }
+label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--green); margin-bottom: 6px; }
+input[type="text"], input[type="number"], input[type="date"], select, textarea {
+  width: 100%; padding: 11px 13px; border: 2px solid var(--border);
+  border-radius: 11px; font-family: 'Hind Siliguri', sans-serif;
+  font-size: 0.92rem; color: var(--text); background: var(--gray);
+  transition: all 0.2s; outline: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--green); background: white;
+  box-shadow: 0 0 0 3px rgba(27,94,32,0.08);
+}
+textarea { resize: vertical; min-height: 70px; }
+
+/* Toggle */
+.toggle-row { display: flex; gap: 12px; margin-bottom: 18px; }
+.toggle-card {
+  flex: 1; border: 2px solid var(--border); border-radius: 13px;
+  padding: 13px 10px; text-align: center; cursor: pointer;
+  transition: all 0.2s; background: var(--gray); user-select: none;
+}
+.toggle-card.on { border-color: var(--green); background: var(--green-soft); }
+.toggle-card.off { border-color: #FFCDD2; background: var(--red-soft); }
+.toggle-card .t-icon { font-size: 1.5rem; margin-bottom: 5px; }
+.toggle-card .t-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.toggle-card.on .t-label { color: var(--green); }
+.toggle-card.off .t-label { color: var(--red); }
+.toggle-card .t-status {
+  display: inline-block; padding: 2px 9px; border-radius: 20px;
+  font-size: 0.75rem; font-weight: 700; margin-top: 5px;
+  background: var(--border); color: var(--muted);
+}
+.toggle-card.on .t-status { background: var(--green); color: white; }
+.toggle-card.off .t-status { background: var(--red); color: white; }
+
+/* Buttons */
+.btn {
+  width: 100%; padding: 13px; border: none; border-radius: 13px;
+  font-family: 'Hind Siliguri', sans-serif; font-size: 0.95rem;
+  font-weight: 700; cursor: pointer; transition: all 0.2s;
+}
+.btn-green { background: var(--green); color: white; box-shadow: 0 4px 12px rgba(27,94,32,0.3); }
+.btn-green:hover { background: var(--green-light); transform: translateY(-1px); }
+.btn-gold { background: var(--gold); color: #333; box-shadow: 0 4px 12px rgba(249,168,37,0.3); }
+.btn-gold:hover { background: #F57F17; color: white; transform: translateY(-1px); }
+.btn-red { background: var(--red); color: white; }
+.btn-sm {
+  width: auto; padding: 6px 14px; font-size: 0.78rem;
+  border-radius: 8px; border: none; cursor: pointer;
+  font-family: 'Hind Siliguri', sans-serif; font-weight: 600;
+}
+.btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+
+/* Alert */
+.alert {
+  padding: 11px 14px; border-radius: 10px; font-size: 0.85rem;
+  font-weight: 500; margin-top: 12px; display: none;
+  animation: fadeIn 0.3s;
+}
+.alert.success { background: var(--green-soft); color: var(--green); border: 1.5px solid #A5D6A7; }
+.alert.error   { background: var(--red-soft); color: var(--red); border: 1.5px solid #EF9A9A; }
+.alert.loading { background: var(--blue-soft); color: var(--blue); border: 1.5px solid #90CAF9; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+
+/* Price badge */
+.price-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--gold-light); border: 1.5px solid var(--gold);
+  border-radius: 8px; padding: 5px 11px; font-size: 0.8rem;
+  font-weight: 600; color: #795548; margin-bottom: 16px;
+}
+
+/* Admin sections */
+.admin-section { border-radius: 14px; overflow: hidden; margin-bottom: 14px; border: 2px solid var(--border); }
+.sec-title {
+  display: flex; align-items: center; gap: 8px;
+  padding: 13px 16px; background: var(--green); color: white;
+  font-size: 0.9rem; font-weight: 600; cursor: pointer; user-select: none;
+}
+.sec-title .arrow { margin-left: auto; transition: transform 0.2s; font-size: 0.7rem; }
+.sec-title.open .arrow { transform: rotate(180deg); }
+.sec-body { padding: 18px 16px; background: white; display: none; }
+.sec-body.open { display: block; }
+
+/* Table */
+.tbl-wrap { overflow-x: auto; border-radius: 10px; border: 1.5px solid var(--border); }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+thead th {
+  background: var(--green); color: white; padding: 10px 8px;
+  text-align: center; font-weight: 600; white-space: nowrap;
+}
+tbody tr:nth-child(even) { background: var(--gray); }
+tbody td { padding: 9px 8px; text-align: center; border-bottom: 1px solid var(--border); }
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 20px;
+  font-size: 0.75rem; font-weight: 700;
+}
+.badge-green { background: var(--green-soft); color: var(--green); }
+.badge-red   { background: var(--red-soft); color: var(--red); }
+.badge-gold  { background: var(--gold-light); color: #795548; }
+.badge-blue  { background: var(--blue-soft); color: var(--blue); }
+
+/* Stats cards */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--white); border-radius: 13px; padding: 14px 12px;
+  box-shadow: var(--shadow); text-align: center;
+}
+.stat-card .s-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 5px; }
+.stat-card .s-value { font-size: 1.3rem; font-weight: 700; color: var(--green); }
+.stat-card .s-sub   { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+/* Filter row */
+.filter-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.filter-row input, .filter-row select {
+  flex: 1; min-width: 100px; padding: 8px 11px; font-size: 0.82rem;
+}
+
+.divider { height: 1px; background: var(--border); margin: 14px 0; }
+.empty-state { text-align: center; color: var(--muted); padding: 30px 0; font-size: 0.9rem; }
+
+/* Admin password modal */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.55); z-index: 1000;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: white; border-radius: 20px; padding: 30px 24px;
+  max-width: 340px; width: 90%; box-shadow: 0 8px 40px rgba(0,0,0,0.25);
+  text-align: center;
+}
+.modal-box h2 { color: var(--green); margin-bottom: 8px; font-size: 1.1rem; }
+.modal-box p  { color: var(--muted); font-size: 0.82rem; margin-bottom: 18px; }
+.modal-box input {
+  width: 100%; padding: 11px 13px; border: 2px solid var(--border);
+  border-radius: 11px; font-family: 'Hind Siliguri', sans-serif;
+  font-size: 1rem; text-align: center; letter-spacing: 3px;
+  margin-bottom: 14px; outline: none;
+}
+.modal-box input:focus { border-color: var(--green); }
+.modal-error { color: var(--red); font-size: 0.82rem; margin-bottom: 10px; display: none; }
+
+/* Firebase config modal */
+.config-steps { background: var(--green-soft); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 0.78rem; color: var(--green); line-height: 1.8; }
+.config-steps b { display: block; margin-bottom: 4px; font-size: 0.82rem; }
+
+/* Calendar day view */
+.cal-day-card {
+  background: var(--white); border-radius: 14px; margin-bottom: 10px;
+  border: 1.5px solid var(--border); overflow: hidden;
+}
+.cal-day-header {
+  background: var(--green); color: white; padding: 9px 14px;
+  font-weight: 600; font-size: 0.88rem; display: flex;
+  justify-content: space-between; align-items: center;
+}
+.cal-day-body { padding: 10px 14px; }
+.cal-day-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 0.83rem; border-bottom: 1px solid var(--border); }
+.cal-day-row:last-child { border-bottom: none; }
+.cal-meal-summary {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 10px; padding: 10px 14px;
+  background: var(--green-soft); border-radius: 10px;
+}
+.cal-meal-badge {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 0.82rem; font-weight: 600; color: var(--green);
+}
+.cal-filter { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.cal-filter input { flex: 1; min-width: 120px; padding: 8px 11px; font-size: 0.82rem; }
+
+/* Live indicator */
+.live-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: #4CAF50; margin-right: 5px;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+</style>
+</head>
+<body>
+
+<!-- Firebase Config Modal -->
+
+<!-- Admin Password Modal -->
+<div class="modal-overlay" id="admin_modal">
+  <div class="modal-box">
+    <h2>🔐 Admin প্যানেল</h2>
+    <p>Admin অ্যাক্সেসের জন্য পাসওয়ার্ড দিন।</p>
+    <input type="password" id="admin_pw_input" placeholder="••••••" maxlength="20" onkeydown="if(event.key==='Enter')checkAdminPw()" />
+    <div class="modal-error" id="admin_pw_error">❌ পাসওয়ার্ড ভুল! আবার চেষ্টা করুন।</div>
+    <button class="btn btn-green" onclick="checkAdminPw()">প্রবেশ করুন</button>
+    <div style="margin-top:10px">
+      <button class="btn btn-sm" style="background:var(--border);color:var(--text);width:100%" onclick="cancelAdminModal()">বাতিল</button>
+    </div>
+  </div>
+</div>
+
+<div class="page-title">
+  <h1>🍽️ মিল ট্র্যাকার</h1>
+  <p>Retina Barishal</p>
+</div>
+
+<!-- Connection Bar -->
+<div class="conn-bar loading" id="conn_bar">⏳ Firebase এর সাথে সংযুক্ত হচ্ছে...</div>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="goTab(0)">📋 মিল</button>
+  <button class="tab" onclick="goTab(1)">📊 হিসাব</button>
+  <button class="tab" onclick="requestAdmin()">⚙️ Admin</button>
+</div>
+
+<!-- ========== PAGE 0: মিল এন্ট্রি ========== -->
+<div class="page active" id="p0">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">📋</div>
+      <div><h2>আজকের মিল পরিবর্তন করুন</h2><small>পরিবর্তন না করলে কাল একই থাকবে</small></div>
+    </div>
+    <div class="price-badge">☀️ দুপুর = ১০০ টাকা &nbsp;|&nbsp; 🌙 রাত = ৫০ টাকা</div>
+    <div class="field">
+      <label>🔑 কোড</label>
+      <input type="text" id="meal_code" placeholder="আপনার কোড লিখুন" oninput="loadCurrentSetting()" />
+    </div>
+    <div class="alert" id="current_setting_info" style="display:none;margin-bottom:10px"></div>
+    <div class="field">
+      <label>খাবার নির্বাচন করুন</label>
+      <div class="toggle-row">
+        <div class="toggle-card on" id="lunch_card" onclick="toggleMeal('lunch')">
+          <div class="t-icon">☀️</div>
+          <div class="t-label">দুপুর</div>
+          <div class="t-status" id="lunch_status">অন ✓</div>
+          <input type="hidden" id="lunch_val" value="1" />
+        </div>
+        <div class="toggle-card on" id="dinner_card" onclick="toggleMeal('dinner')">
+          <div class="t-icon">🌙</div>
+          <div class="t-label">রাত</div>
+          <div class="t-status" id="dinner_status">অন ✓</div>
+          <input type="hidden" id="dinner_val" value="1" />
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-green" id="meal_btn" onclick="submitMeal()">✅ জমা দিন</button>
+    <div class="alert" id="meal_alert"></div>
+  </div>
+</div>
+
+<!-- ========== PAGE 1: হিসাব ========== -->
+<div class="page" id="p1">
+  <div class="stats-grid" id="stats_grid"></div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">👥</div>
+      <div><h2>মেম্বার হিসাব</h2><small><span class="live-dot"></span>রিয়েল-টাইম আপডেট</small></div>
+    </div>
+    <div class="filter-row">
+      <input type="text" id="search_member" placeholder="🔍 নাম বা কোড খুঁজুন" oninput="renderSummary()" />
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>নাম</th><th>কোড</th><th>মোট খরচ</th><th>জমা</th><th>বাকি/অতিরিক্ত</th></tr>
+        </thead>
+        <tbody id="summary_body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">📅</div>
+      <div><h2>মিল রেকর্ড</h2><small>তারিখভিত্তিক দুপুর ও রাতের হিসাব</small></div>
+    </div>
+    <div class="cal-filter">
+      <input type="text" id="filter_code" placeholder="🔍 কোড ফিল্টার" oninput="renderMealLog()" />
+      <input type="date" id="filter_month" oninput="renderMealLog()" />
+    </div>
+    <div id="meal_log_body"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">💰</div>
+      <div><h2>জমার রেকর্ড</h2><small>সব টাকা জমার ইতিহাস</small></div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>কোড</th><th>তারিখ</th><th>পরিমাণ</th><th>মন্তব্য</th></tr>
+        </thead>
+        <tbody id="deposit_log_body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE 2: Admin ========== -->
+<div class="page" id="p2">
+
+  <div class="admin-section">
+    <div class="sec-title open" onclick="toggleSec(this)">
+      💰 টাকা জমা নেওয়া <span class="arrow">▼</span>
+    </div>
+    <div class="sec-body open">
+      <div class="field">
+        <label>🔑 কোড</label>
+        <input type="text" id="dep_code" placeholder="মেম্বারের কোড" />
+      </div>
+      <div class="field">
+        <label>💵 পরিমাণ (টাকা)</label>
+        <input type="number" id="dep_amount" placeholder="টাকার পরিমাণ" min="0" />
+      </div>
+      <div class="field">
+        <label>📅 তারিখ</label>
+        <input type="date" id="dep_date" />
+      </div>
+      <div class="field">
+        <label>📝 মন্তব্য (ঐচ্ছিক)</label>
+        <input type="text" id="dep_note" placeholder="যেকোনো নোট" />
+      </div>
+      <button class="btn btn-gold" id="dep_btn" onclick="submitDeposit()">💰 জমা রেকর্ড করুন</button>
+      <div class="alert" id="dep_alert"></div>
+    </div>
+  </div>
+
+  <div class="admin-section">
+    <div class="sec-title" onclick="toggleSec(this)">
+      ➕ নতুন মেম্বার <span class="arrow">▼</span>
+    </div>
+    <div class="sec-body">
+      <div class="field">
+        <label>👤 পূর্ণ নাম</label>
+        <input type="text" id="mem_name" placeholder="মেম্বারের নাম" />
+      </div>
+      <div class="field">
+        <label>🔑 কোড (ইউনিক)</label>
+        <input type="text" id="mem_code" placeholder="ইউনিক কোড" />
+      </div>
+      <button class="btn btn-green" id="mem_btn" onclick="submitMember()">➕ মেম্বার যোগ করুন</button>
+      <div class="alert" id="mem_alert"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">👥</div>
+      <div><h2>মেম্বার লিস্ট</h2></div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>নাম</th><th>কোড</th><th>অ্যাকশন</th></tr></thead>
+        <tbody id="member_list_body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">⚙️</div>
+      <div><h2>ডেটা ম্যানেজমেন্ট</h2></div>
+    </div>
+    <button class="btn btn-gold" onclick="exportCSV()" style="margin-bottom:10px">📥 CSV Export করুন</button>
+    <button class="btn btn-red" onclick="clearAllData()" style="margin-top:10px">🗑️ সব ডেটা মুছুন</button>
+  </div>
+
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+// ============================================================
+// IN-MEMORY DATA CACHE (replaces localStorage)
+// ============================================================
+let _members  = [];
+let _meals    = [];
+let _deposits = [];
+
+const getMembers  = () => _members;
+const getMeals    = () => _meals;
+const getDeposits = () => _deposits;
+
+// ============================================================
+// FIREBASE SETUP
+// ============================================================
+let db = null;
+let firebaseReady = false;
+
+// ============================================================
+// FIREBASE CONFIG — hardcoded
+// ============================================================
+const FIREBASE_CONFIG = {
+  apiKey:            "AIzaSyBzmLChpQvq9Om-A7TRPSE9a05FNOQwmeI",
+  authDomain:        "mealtracker-3a3bd.firebaseapp.com",
+  databaseURL:       "https://mealtracker-3a3bd-default-rtdb.firebaseio.com",
+  projectId:         "mealtracker-3a3bd",
+  storageBucket:     "mealtracker-3a3bd.firebasestorage.app",
+  messagingSenderId: "253857458896",
+  appId:             "1:253857458896:web:989b6b907f97af72534cd5",
+  measurementId:     "G-V5X18QL2V3"
+};
+
+function startFirebase() {
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.database();
+    setConnBar('loading', '⏳ ডেটা লোড হচ্ছে...');
+    setupRealtimeListeners();
+    setupConnectionMonitor();
+    // Auto carry forward চালাও এবং schedule করো
+    setTimeout(async () => {
+      await runAutoCarryForward();
+      scheduleAutoCarry();
+    }, 2000); // Firebase listeners settle হওয়ার পর
+  } catch(e) {
+    setConnBar('offline', '❌ Firebase সংযোগ ব্যর্থ: ' + e.message);
+  }
+}
+
+// ============================================================
+// CONNECTION MONITOR
+// ============================================================
+function setupConnectionMonitor() {
+  const connRef = db.ref('.info/connected');
+  connRef.on('value', snap => {
+    if (snap.val() === true) {
+      setConnBar('online', '🟢 লাইভ — সব ইউজার একই ডেটা দেখছেন');
+    } else {
+      setConnBar('offline', '🔴 অফলাইন — ইন্টারনেট চেক করুন');
+    }
+  });
+}
+
+function setConnBar(cls, msg) {
+  const bar = document.getElementById('conn_bar');
+  bar.className = 'conn-bar ' + cls;
+  bar.innerHTML = msg;
+}
+
+// ============================================================
+// REALTIME LISTENERS — সব ইউজার একসাথে আপডেট পাবেন
+// ============================================================
+function setupRealtimeListeners() {
+  // Members
+  db.ref('mt_members').on('value', snap => {
+    const val = snap.val();
+    _members = val ? Object.values(val) : [];
+    renderMemberList();
+    if (document.getElementById('p1').classList.contains('active')) renderAll();
+  });
+
+  // Meals
+  db.ref('mt_meals').on('value', snap => {
+    const val = snap.val();
+    _meals = val ? Object.values(val) : [];
+    if (document.getElementById('p1').classList.contains('active')) renderAll();
+  });
+
+  // Deposits
+  db.ref('mt_deposits').on('value', snap => {
+    const val = snap.val();
+    _deposits = val ? Object.values(val) : [];
+    if (document.getElementById('p1').classList.contains('active')) renderAll();
+  });
+
+  firebaseReady = true;
+}
+
+// ============================================================
+// AUTO CARRY FORWARD — রাত ১২টায় আগের দিনের setting কপি হবে
+// ============================================================
+async function runAutoCarryForward() {
+  if (!firebaseReady) return;
+
+  const now     = new Date();
+  const todayStr = now.toISOString().split('T')[0];
+
+  // আজকে কি auto-carry ইতিমধ্যে চালানো হয়েছে?
+  const snap = await db.ref('mt_auto_carry/' + todayStr).once('value');
+  if (snap.val() === true) return; // আজকে আগেই হয়েছে
+
+  // গতকালের তারিখ
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = yesterday.toISOString().split('T')[0];
+
+  const members = getMembers();
+  if (members.length === 0) return;
+
+  const meals = getMeals();
+  const updates = {};
+
+  members.forEach(member => {
+    const code = member.code;
+
+    // আজকের entry ইতিমধ্যে আছে কিনা দেখো
+    const todayEntry = meals.find(m => m.code === code && m.date === todayStr);
+    if (todayEntry) return; // আজকের entry আছে, skip
+
+    // গতকালের entry খোঁজো
+    const yEntry = meals.find(m => m.code === code && m.date === yesterdayStr);
+
+    // গতকালের entry থাকলে সেটা কপি করো, না থাকলে default (দুপুর অন, রাত অন)
+    const lunch  = yEntry ? yEntry.lunch  : '1';
+    const dinner = yEntry ? yEntry.dinner : '1';
+    const cost   = (lunch==='1'?100:0) + (dinner==='1'?50:0);
+
+    const key = code + '_' + todayStr;
+    updates['mt_meals/' + key] = {
+      code, date: todayStr, lunch, dinner, cost,
+      time: 'অটো — ' + todayStr, auto: true
+    };
+  });
+
+  if (Object.keys(updates).length > 0) {
+    await db.ref().update(updates);
+  }
+
+  // আজকের carry forward mark করো — পরে আর চলবে না
+  await db.ref('mt_auto_carry/' + todayStr).set(true);
+  console.log('✅ Auto carry forward done for', todayStr);
+}
+
+// রাত ১২টায় trigger করার জন্য timer
+function scheduleAutoCarry() {
+  const now  = new Date();
+  const next = new Date();
+  next.setHours(24, 0, 10, 0); // পরের দিন রাত ১২:০০:১০
+  const msLeft = next - now;
+  setTimeout(async () => {
+    await runAutoCarryForward();
+    scheduleAutoCarry(); // পরের দিনের জন্য আবার schedule
+  }, msLeft);
+}
+
+
+
+// ============================================================
+// FIREBASE WRITE HELPERS
+// ============================================================
+async function fbSet(path, data) {
+  await db.ref(path).set(data);
+}
+
+// members: keyed by code
+async function saveMembers(list) {
+  _members = list;
+  const obj = {};
+  list.forEach(m => { obj[m.code] = m; });
+  await db.ref('mt_members').set(obj);
+}
+
+// meals: keyed by code_date
+async function saveMeal(entry) {
+  const key = entry.code + '_' + entry.date;
+  await db.ref('mt_meals/' + key).set(entry);
+}
+
+// deposits: keyed by auto push id (append only)
+async function saveDeposit(entry) {
+  await db.ref('mt_deposits').push(entry);
+}
+
+async function deleteDepositsByCode(code) {
+  const snap = await db.ref('mt_deposits').once('value');
+  const val = snap.val();
+  if (!val) return;
+  const updates = {};
+  Object.entries(val).forEach(([k, v]) => {
+    if (v.code === code) updates['mt_deposits/' + k] = null;
+  });
+  await db.ref().update(updates);
+}
+
+async function deleteMealsByCode(code) {
+  const snap = await db.ref('mt_meals').once('value');
+  const val = snap.val();
+  if (!val) return;
+  const updates = {};
+  Object.entries(val).forEach(([k, v]) => {
+    if (v.code === code) updates['mt_meals/' + k] = null;
+  });
+  await db.ref().update(updates);
+}
+
+// ============================================================
+// ADMIN PASSWORD
+// ============================================================
+const ADMIN_PW = '45678';
+let adminUnlocked = false;
+
+function requestAdmin() {
+  if (adminUnlocked) { goTab(2); return; }
+  document.getElementById('admin_modal').classList.add('show');
+  document.getElementById('admin_pw_input').value = '';
+  document.getElementById('admin_pw_error').style.display = 'none';
+  setTimeout(() => document.getElementById('admin_pw_input').focus(), 100);
+}
+
+function checkAdminPw() {
+  const pw = document.getElementById('admin_pw_input').value;
+  if (pw === ADMIN_PW) {
+    adminUnlocked = true;
+    document.getElementById('admin_modal').classList.remove('show');
+    goTab(2);
+  } else {
+    document.getElementById('admin_pw_error').style.display = 'block';
+    document.getElementById('admin_pw_input').value = '';
+    document.getElementById('admin_pw_input').focus();
+  }
+}
+
+function cancelAdminModal() {
+  document.getElementById('admin_modal').classList.remove('show');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+// Auto-start Firebase after all scripts loaded
+window.addEventListener("load", function() {
+  window.today = new Date().toISOString().split('T')[0];
+  const depDate = document.getElementById('dep_date');
+  if (depDate) depDate.value = today;
+  startFirebase();
+});
+// today placeholder so references don't break before load
+var today = new Date().toISOString().split('T')[0];
+
+// ============================================================
+// TAB
+// ============================================================
+function goTab(i) {
+  document.querySelectorAll('.tab').forEach((t,j)  => t.classList.toggle('active', i===j));
+  document.querySelectorAll('.page').forEach((p,j) => p.classList.toggle('active', i===j));
+  if (i===1) renderAll();
+  if (i===2) renderMemberList();
+}
+
+// ============================================================
+// SECTION TOGGLE (Admin)
+// ============================================================
+function toggleSec(el) {
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+
+// ============================================================
+// PAST DATE LOCK CHECK
+// ============================================================
+function isPastLocked(date, mealType) {
+  const now = new Date();
+  const entryDate = new Date(date);
+  const todayDate = new Date(today);
+  if (entryDate < todayDate) return true;
+  if (entryDate.toDateString() === now.toDateString()) {
+    const hour = now.getHours();
+    if (mealType === 'lunch'  && hour >= 14) return true;
+    if (mealType === 'dinner' && hour >= 21) return true;
+  }
+  return false;
+}
+
+// ============================================================
+// MEAL TOGGLE
+// ============================================================
+function toggleMeal(w) {
+  const card = document.getElementById(w+'_card');
+  const val  = document.getElementById(w+'_val');
+  const stat = document.getElementById(w+'_status');
+  const isOn = val.value === '1';
+  val.value = isOn ? '0' : '1';
+  card.className = 'toggle-card ' + (isOn ? 'off' : 'on');
+  stat.textContent = isOn ? 'অফ ✗' : 'অন ✓';
+}
+
+// ============================================================
+// ALERT
+// ============================================================
+function showAlert(id, msg, type) {
+  const el = document.getElementById(id);
+  el.className = 'alert ' + type;
+  el.textContent = msg;
+  el.style.display = 'block';
+  if (type !== 'loading') setTimeout(() => el.style.display='none', 4000);
+}
+
+// ============================================================
+// LOAD CURRENT SETTING — কোড দিলে আজকের/আগের setting লোড হবে
+// ============================================================
+let loadTimer = null;
+function loadCurrentSetting() {
+  clearTimeout(loadTimer);
+  loadTimer = setTimeout(async () => {
+    const code = document.getElementById('meal_code').value.trim();
+    if (!code || !firebaseReady) return;
+
+    const meals   = getMeals();
+    const todayEntry = meals.find(m => m.code === code && m.date === today);
+
+    if (todayEntry) {
+      // আজকের entry আছে — সেটা দেখাও
+      setMealToggle('lunch',  todayEntry.lunch  === '1');
+      setMealToggle('dinner', todayEntry.dinner === '1');
+      const info = document.getElementById('current_setting_info');
+      info.className = 'alert success';
+      info.style.display = 'block';
+      info.textContent = '📋 আজকের setting লোড হয়েছে — প্রয়োজনে পরিবর্তন করুন';
+    } else {
+      // আজকের entry নেই — আগের দিনের দেখাও
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yStr = yesterday.toISOString().split('T')[0];
+      const yEntry = meals.find(m => m.code === code && m.date === yStr);
+      if (yEntry) {
+        setMealToggle('lunch',  yEntry.lunch  === '1');
+        setMealToggle('dinner', yEntry.dinner === '1');
+        const info = document.getElementById('current_setting_info');
+        info.className = 'alert loading';
+        info.style.display = 'block';
+        info.textContent = '🔄 গতকালের setting — আজকের জন্য পরিবর্তন করতে পারবেন';
+      }
+    }
+  }, 500);
+}
+
+function setMealToggle(w, isOn) {
+  const card = document.getElementById(w+'_card');
+  const val  = document.getElementById(w+'_val');
+  const stat = document.getElementById(w+'_status');
+  val.value = isOn ? '1' : '0';
+  card.className = 'toggle-card ' + (isOn ? 'on' : 'off');
+  stat.textContent = isOn ? 'অন ✓' : 'অফ ✗';
+}
+
+// ============================================================
+// FORM 1: মিল জমা
+// ============================================================
+async function submitMeal() {
+  if (!firebaseReady) { alert('Firebase এখনো সংযুক্ত হয়নি!'); return; }
+
+  const code   = document.getElementById('meal_code').value.trim();
+  const date   = today; // সবসময় আজকের তারিখ
+  const lunch  = document.getElementById('lunch_val').value;
+  const dinner = document.getElementById('dinner_val').value;
+
+  if (!code) { showAlert('meal_alert','⚠️ কোড লিখুন!','error'); return; }
+
+  const members = getMembers();
+  if (members.length > 0 && !members.find(m => m.code === code)) {
+    showAlert('meal_alert','⚠️ এই কোডটি রেজিস্টার্ড নয়!','error'); return;
+  }
+
+  const meals = getMeals();
+  const existing = meals.find(m => m.code===code && m.date===date);
+
+  if (existing) {
+    if (lunch === '0' && existing.lunch === '1' && isPastLocked(date, 'lunch')) {
+      showAlert('meal_alert','🔒 দুপুরের সময় অতিক্রান্ত — এখন ০ করা যাবে না!','error'); return;
+    }
+    if (dinner === '0' && existing.dinner === '1' && isPastLocked(date, 'dinner')) {
+      showAlert('meal_alert','🔒 রাতের সময় অতিক্রান্ত — এখন ০ করা যাবে না!','error'); return;
+    }
+  }
+
+  const cost = (lunch==='1'?100:0) + (dinner==='1'?50:0);
+  const btn = document.getElementById('meal_btn');
+  btn.disabled = true;
+  showAlert('meal_alert','⏳ সেভ হচ্ছে...','loading');
+
+  try {
+    const entry = { code, date, lunch, dinner, cost, time: new Date().toLocaleString('bn-BD') };
+    await saveMeal(entry); // upsert by code_date key
+    showAlert('meal_alert', `✅ ${code} — ${date} মিল সেভ! (${cost} টাকা)`, 'success');
+    document.getElementById('meal_code').value = '';
+  } catch(e) {
+    showAlert('meal_alert', '❌ সেভ হয়নি: ' + e.message, 'error');
+  }
+  btn.disabled = false;
+}
+
+// ============================================================
+// FORM 2: টাকা জমা
+// ============================================================
+async function submitDeposit() {
+  if (!firebaseReady) { alert('Firebase এখনো সংযুক্ত হয়নি!'); return; }
+
+  const code   = document.getElementById('dep_code').value.trim();
+  const amount = parseFloat(document.getElementById('dep_amount').value);
+  const date   = document.getElementById('dep_date').value;
+  const note   = document.getElementById('dep_note').value.trim();
+
+  if (!code)              { showAlert('dep_alert','⚠️ কোড লিখুন!','error'); return; }
+  if (!amount || amount<=0){ showAlert('dep_alert','⚠️ সঠিক টাকা দিন!','error'); return; }
+  if (!date)              { showAlert('dep_alert','⚠️ তারিখ দিন!','error'); return; }
+
+  const btn = document.getElementById('dep_btn');
+  btn.disabled = true;
+  showAlert('dep_alert','⏳ সেভ হচ্ছে...','loading');
+
+  try {
+    await saveDeposit({ code, amount, date, note, time: new Date().toLocaleString('bn-BD') });
+    showAlert('dep_alert', `✅ ${code} — ${amount} টাকা জমা রেকর্ড!`, 'success');
+    document.getElementById('dep_code').value   = '';
+    document.getElementById('dep_amount').value = '';
+    document.getElementById('dep_note').value   = '';
+  } catch(e) {
+    showAlert('dep_alert', '❌ সেভ হয়নি: ' + e.message, 'error');
+  }
+  btn.disabled = false;
+}
+
+// ============================================================
+// FORM 3: নতুন মেম্বার
+// ============================================================
+async function submitMember() {
+  if (!firebaseReady) { alert('Firebase এখনো সংযুক্ত হয়নি!'); return; }
+
+  const name = document.getElementById('mem_name').value.trim();
+  const code = document.getElementById('mem_code').value.trim();
+
+  if (!name) { showAlert('mem_alert','⚠️ নাম লিখুন!','error'); return; }
+  if (!code) { showAlert('mem_alert','⚠️ কোড লিখুন!','error'); return; }
+
+  const members = getMembers();
+  if (members.find(m => m.code===code)) {
+    showAlert('mem_alert',`⚠️ "${code}" কোড আগে থেকেই আছে!`,'error'); return;
+  }
+
+  const btn = document.getElementById('mem_btn');
+  btn.disabled = true;
+  showAlert('mem_alert','⏳ যোগ হচ্ছে...','loading');
+
+  try {
+    const newList = [...members, { name, code, joined: today }];
+    await saveMembers(newList);
+    showAlert('mem_alert', `✅ ${name} (${code}) যোগ হয়েছে!`, 'success');
+    document.getElementById('mem_name').value = '';
+    document.getElementById('mem_code').value = '';
+  } catch(e) {
+    showAlert('mem_alert', '❌ যোগ হয়নি: ' + e.message, 'error');
+  }
+  btn.disabled = false;
+}
+
+// ============================================================
+// RENDER: হিসাব পেজ
+// ============================================================
+function renderAll() {
+  renderStats();
+  renderSummary();
+  renderMealLog();
+  renderDepositLog();
+}
+
+function renderStats() {
+  const meals    = getMeals();
+  const deposits = getDeposits();
+  const members  = getMembers();
+  const totalCost    = meals.reduce((s,m) => s + (m.cost||0), 0);
+  const totalDeposit = deposits.reduce((s,d) => s + (d.amount||0), 0);
+  const balance      = totalDeposit - totalCost;
+
+  document.getElementById('stats_grid').innerHTML = `
+    <div class="stat-card">
+      <div class="s-label">👥 মোট মেম্বার</div>
+      <div class="s-value">${members.length}</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-label">📅 মোট এন্ট্রি</div>
+      <div class="s-value">${meals.length}</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-label">💸 মোট খরচ</div>
+      <div class="s-value">${totalCost}৳</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-label">💰 মোট জমা</div>
+      <div class="s-value" style="color:${balance>=0?'var(--green)':'var(--red)'}">${totalDeposit}৳</div>
+      <div class="s-sub">${balance>=0?'উদ্বৃত্ত':'ঘাটতি'}: ${Math.abs(balance)}৳</div>
+    </div>
+  `;
+}
+
+function renderSummary() {
+  const members  = getMembers();
+  const meals    = getMeals();
+  const deposits = getDeposits();
+  const q        = document.getElementById('search_member').value.toLowerCase();
+
+  const codeSet = new Set([
+    ...members.map(m=>m.code),
+    ...meals.map(m=>m.code),
+    ...deposits.map(d=>d.code)
+  ]);
+
+  let rows = '';
+  codeSet.forEach(code => {
+    const mem   = members.find(m=>m.code===code);
+    const name  = mem ? mem.name : '—';
+    if (q && !name.toLowerCase().includes(q) && !code.toLowerCase().includes(q)) return;
+    const cost  = meals.filter(m=>m.code===code).reduce((s,m)=>s+(m.cost||0),0);
+    const paid  = deposits.filter(d=>d.code===code).reduce((s,d)=>s+(d.amount||0),0);
+    const diff  = paid - cost;
+    const cls   = diff>=0 ? 'badge-green' : 'badge-red';
+    const label = diff>=0 ? `+${diff}৳` : `${diff}৳`;
+    rows += `<tr>
+      <td>${name}</td>
+      <td><span class="badge badge-blue">${code}</span></td>
+      <td>${cost}৳</td>
+      <td>${paid}৳</td>
+      <td><span class="badge ${cls}">${label}</span></td>
+    </tr>`;
+  });
+
+  document.getElementById('summary_body').innerHTML = rows || `<tr><td colspan="5" class="empty-state">কোনো রেকর্ড নেই</td></tr>`;
+}
+
+function renderMealLog() {
+  const meals = getMeals();
+  const fc    = document.getElementById('filter_code').value.trim().toLowerCase();
+  const fm    = document.getElementById('filter_month').value;
+
+  const filtered = meals
+    .filter(m => (!fc || m.code.toLowerCase().includes(fc)))
+    .filter(m => (!fm || m.date === fm));
+
+  if (filtered.length === 0) {
+    document.getElementById('meal_log_body').innerHTML = `<div class="empty-state" style="padding:24px">কোনো রেকর্ড নেই</div>`;
+    return;
+  }
+
+  const byDate = {};
+  filtered.forEach(m => {
+    if (!byDate[m.date]) byDate[m.date] = [];
+    byDate[m.date].push(m);
+  });
+
+  const sortedDates = Object.keys(byDate).sort((a,b) => b.localeCompare(a));
+  let html = '';
+  sortedDates.forEach(date => {
+    const dayMeals = byDate[date];
+    const lunchCount  = dayMeals.filter(m => m.lunch === '1').length;
+    const dinnerCount = dayMeals.filter(m => m.dinner === '1').length;
+    const dayCost     = dayMeals.reduce((s,m) => s+(m.cost||0), 0);
+    const d = new Date(date);
+    const dayNames = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+    const dayLabel = `${date} (${dayNames[d.getDay()]})`;
+
+    html += `<div class="cal-day-card">
+      <div class="cal-day-header">
+        <span>📅 ${dayLabel}</span>
+        <span>${dayCost}৳</span>
+      </div>
+      <div class="cal-meal-summary">
+        <div class="cal-meal-badge">☀️ দুপুর: <span style="background:var(--green);color:white;border-radius:6px;padding:1px 8px">${lunchCount} জন</span></div>
+        <div class="cal-meal-badge">🌙 রাত: <span style="background:var(--blue);color:white;border-radius:6px;padding:1px 8px">${dinnerCount} জন</span></div>
+      </div>
+      <div class="cal-day-body">`;
+
+    dayMeals.forEach(m => {
+      html += `<div class="cal-day-row">
+        <span><span class="badge badge-blue">${m.code}</span></span>
+        <span>
+          ${m.lunch==='1'?'<span class="badge badge-green">☀️ দুপুর</span>':'<span class="badge badge-red">☀️ নেই</span>'}
+          ${m.dinner==='1'?'<span class="badge badge-green">🌙 রাত</span>':'<span class="badge badge-red">🌙 নেই</span>'}
+        </span>
+        <span><b>${m.cost}৳</b></span>
+      </div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  document.getElementById('meal_log_body').innerHTML = html;
+}
+
+function renderDepositLog() {
+  const deps = getDeposits().sort((a,b) => b.date.localeCompare(a.date));
+  const rows = deps.map(d => `<tr>
+    <td><span class="badge badge-blue">${d.code}</span></td>
+    <td>${d.date}</td>
+    <td><b style="color:var(--green)">${d.amount}৳</b></td>
+    <td>${d.note||'—'}</td>
+  </tr>`).join('');
+  document.getElementById('deposit_log_body').innerHTML = rows || `<tr><td colspan="4" class="empty-state">কোনো রেকর্ড নেই</td></tr>`;
+}
+
+function renderMemberList() {
+  const members = getMembers();
+  const rows = members.map(m => `<tr>
+    <td>${m.name}</td>
+    <td><span class="badge badge-blue">${m.code}</span></td>
+    <td><button class="btn-sm btn-red" onclick="deleteMember('${m.code}')">🗑️</button></td>
+  </tr>`).join('');
+  document.getElementById('member_list_body').innerHTML = rows || `<tr><td colspan="3" class="empty-state">কোনো মেম্বার নেই</td></tr>`;
+}
+
+// ============================================================
+// DELETE MEMBER
+// ============================================================
+async function deleteMember(code) {
+  if (!confirm(`"${code}" মেম্বার মুছবেন?`)) return;
+  const newList = getMembers().filter(m => m.code !== code);
+  await saveMembers(newList);
+}
+
+// ============================================================
+// CSV EXPORT
+// ============================================================
+function exportCSV() {
+  const meals    = getMeals();
+  const deposits = getDeposits();
+  const members  = getMembers();
+
+  let csv = '\uFEFF';
+  csv += '=== মেম্বার লিস্ট ===\n';
+  csv += 'নাম,কোড\n';
+  members.forEach(m => csv += `${m.name},${m.code}\n`);
+
+  csv += '\n=== মিল রেকর্ড ===\n';
+  csv += 'কোড,তারিখ,দুপুর,রাত,খরচ\n';
+  meals.forEach(m => csv += `${m.code},${m.date},${m.lunch},${m.dinner},${m.cost}\n`);
+
+  csv += '\n=== জমার রেকর্ড ===\n';
+  csv += 'কোড,তারিখ,পরিমাণ,মন্তব্য\n';
+  deposits.forEach(d => csv += `${d.code},${d.date},${d.amount},${d.note||''}\n`);
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `meal_tracker_${today}.csv`;
+  a.click();
+}
+
+// ============================================================
+// CLEAR ALL
+// ============================================================
+async function clearAllData() {
+  if (!confirm('সব ডেটা মুছে যাবে! নিশ্চিত?')) return;
+  if (!confirm('আবার নিশ্চিত করুন — সব ডেটা Firebase থেকে স্থায়ীভাবে মুছে যাবে!')) return;
+  try {
+    await db.ref('mt_members').remove();
+    await db.ref('mt_meals').remove();
+    await db.ref('mt_deposits').remove();
+    alert('✅ সব ডেটা মুছে গেছে।');
+  } catch(e) {
+    alert('❌ মুছতে পারেনি: ' + e.message);
+  }
+}
+</script>
+</body>
+</html>
